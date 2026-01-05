@@ -288,8 +288,10 @@ H.check_type = function(name, val, ref, allow_nil)
 end
 
 H.is_cursor_on_keyword = function()
-  local col = vim.fn.col('.')
-  local curchar = vim.api.nvim_get_current_line():sub(col, col)
+  -- Use `matchstr` to properly handle multi-byte characters (e.g., Hebrew, Chinese)
+  -- `col('.')` returns byte position, but `matchstr` with '.' pattern correctly
+  -- extracts the full character at that byte position
+  local curchar = vim.fn.matchstr(vim.fn.getline('.'), '.', vim.fn.col('.') - 1)
 
   -- Use `pcall()` to catch `E5108` (can happen in binary files, see #112)
   local ok, match_res = pcall(vim.fn.match, curchar, '[[:keyword:]]')
